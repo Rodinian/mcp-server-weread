@@ -244,23 +244,24 @@ export class WeReadApi {
         await this.ensureInitialized();
         // Try cache first
         const cachedBooks = this.db.getAllBooks();
-        if (cachedBooks.length > 0 && this.db.isCacheValid(cachedBooks[0].updatedAt, this.cacheTtl)) {
+        if (cachedBooks.length > 0 && this.db.isCacheValid(cachedBooks[0].updatedAt ?? 0, this.cacheTtl)) {
             return { books: cachedBooks };
         }
-        // Fetch from API
+        // Fetch from API - 使用 shelf/sync 接口获取完整书架
         const data = await this.retry(async () => {
-            return await this.makeApiRequest(WEREAD_NOTEBOOKS_URL, "get");
+            return await this.makeApiRequest(WEREAD_SHELF_SYNC_URL, "get");
         });
         // Cache the results
-        if (data.books) {
-            for (const book of data.books) {
+        if (data.books && Array.isArray(data.books)) {
+            for (const item of data.books) {
+                const book = item.book || item; // 兼容两种数据结构
                 const bookData = {
                     bookId: book.bookId,
                     title: book.title,
                     author: book.author,
                     cover: book.cover,
                     translator: book.translator,
-                    category: book.category,
+                    category: book.categories?.[0]?.title,
                     publisher: book.publisher,
                     publishTime: book.publishTime,
                     intro: book.intro,
@@ -571,11 +572,13 @@ export class WeReadApi {
         return this.db.searchReviews(keyword);
     }
     // Get cache stats
-    getCacheStats() {
+    async getCacheStats() {
+        await this.ensureInitialized();
         return this.db.getStats();
     }
     // Clean expired cache
-    cleanExpiredCache() {
+    async cleanExpiredCache() {
+        await this.ensureInitialized();
         this.db.cleanExpiredData(this.cacheTtl);
     }
     // Close database connection

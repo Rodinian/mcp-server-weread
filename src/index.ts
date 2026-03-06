@@ -489,7 +489,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       
       // Get cache stats
       case "get_cache_stats": {
-        const stats = wereadApi.getCacheStats();
+        const stats = await wereadApi.getCacheStats();
         return {
           content: [{
             type: "text",
@@ -503,8 +503,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       
       // Clean cache
       case "clean_cache": {
-        wereadApi.cleanExpiredCache();
-        const stats = wereadApi.getCacheStats();
+        await wereadApi.cleanExpiredCache();
+        const stats = await wereadApi.getCacheStats();
         return {
           content: [{
             type: "text",

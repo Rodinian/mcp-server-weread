@@ -61,8 +61,8 @@ export declare class WeReadApi {
     searchBooks(keyword: string, limit?: number): Book[];
     searchBookmarks(keyword: string): Bookmark[];
     searchReviews(keyword: string): Review[];
-    getCacheStats(): import("./types.js").CacheStats;
-    cleanExpiredCache(): void;
+    getCacheStats(): Promise<import("./types.js").CacheStats>;
+    cleanExpiredCache(): Promise<void>;
     close(): void;
 }
 export {};

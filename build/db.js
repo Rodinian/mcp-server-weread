@@ -50,7 +50,7 @@ export class WeReadDB {
         }
     }
     save() {
-        this.ensureInit();
+        // 注意：save 可以在初始化过程中被调用，此时只检查 db 对象是否存在
         if (this.db) {
             const data = this.db.export();
             const buffer = Buffer.from(data);
@@ -58,7 +58,10 @@ export class WeReadDB {
         }
     }
     initTables() {
-        this.ensureInit();
+        // 注意：这个方法只在 init() 内部调用，不需要检查 initialized
+        if (!this.db) {
+            throw new Error('Database object is null');
+        }
         this.db.run(`
       CREATE TABLE IF NOT EXISTS books (
         book_id TEXT PRIMARY KEY,
