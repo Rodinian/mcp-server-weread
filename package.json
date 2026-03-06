@@ -1,0 +1,31 @@
+{
+  "name": "mcp-server-weread",
+  "version": "0.2.2",
+  "description": "A WeRead MCP Server",
+  "private": false,
+  "type": "module",
+  "bin": {
+    "mcp-server-weread": "./build/index.js"
+  },
+  "files": [
+    "build"
+  ],
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
+    "prepare": "npm run build",
+    "watch": "tsc --watch",
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js",
+    "start": "node build/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "0.6.0",
+    "axios": "^1.6.2",
+    "dotenv": "^16.3.1",
+    "sql.js": "^1.10.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.24",
+    "@types/sql.js": "^1.4.9",
+    "typescript": "^5.3.3"
+  }
+}
